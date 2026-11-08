@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff0f7" />
+    <meta
+      name="description"
+      content="A birthday letter and a Python birthday animation made with love."
+    />
+    <title>A Birthday Surprise</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", Arial, sans-serif;
+        color: #51264b;
+        background: #fff0f7;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 32px 18px;
+        background:
+          radial-gradient(ellipse at 10% 12%, #fffafd 0%, transparent 40%),
+          radial-gradient(ellipse at 90% 86%, #f6cce5 0%, transparent 42%),
+          linear-gradient(140deg, #fff5fa, #f8deee 55%, #f3d4ed);
+      }
+
+      main {
+        width: min(100%, 760px);
+        padding: clamp(24px, 6vw, 52px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 28px;
+        background: rgba(255, 251, 254, 0.88);
+        box-shadow: 0 24px 70px rgba(130, 65, 110, 0.16);
+        text-align: center;
+      }
+
+      .eyebrow {
+        color: #a64e88;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 12px 0;
+        color: #873e79;
+        font-family: Georgia, serif;
+        font-size: clamp(2.2rem, 8vw, 4rem);
+      }
+
+      .intro {
+        max-width: 470px;
+        margin: 0 auto 30px;
+        color: #684e66;
+        line-height: 1.7;
+      }
+
+      .links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 14px;
+        margin: 26px 0 32px;
+      }
+
+      .card {
+        display: grid;
+        gap: 9px;
+        align-content: start;
+        padding: 22px;
+        border: 1px solid #f1d2e6;
+        border-radius: 18px;
+        background: #fff7fc;
+        color: inherit;
+        text-align: left;
+        text-decoration: none;
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+
+      .card:hover,
+      .card:focus-visible {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 26px rgba(143, 67, 123, 0.13);
+      }
+
+      .card strong {
+        color: #873e79;
+        font-family: Georgia, serif;
+        font-size: 1.25rem;
+      }
+
+      .card span {
+        color: #725e70;
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+
+      .qr {
+        width: min(100%, 310px);
+        height: auto;
+        border-radius: 18px;
+      }
+
+      .scan-note {
+        margin: 12px 0 0;
+        color: #725e70;
+        font-size: 0.9rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="eyebrow">A little birthday surprise</div>
+      <h1>Made for you 💗</h1>
+      <p class="intro">
+        Pick a birthday surprise below, or scan the heart QR code to open this
+        page on your phone.
+      </p>
+
+      <section class="links" aria-label="Birthday surprises">
+        <a class="card" href="./letter.html">
+          <strong>💌 Your letter</strong>
+          <span>Open your pastel pink birthday letter.</span>
+        </a>
+        <a class="card" href="./my_greetingsto4_program.py" download>
+          <strong>🎂 Birthday program</strong>
+          <span>Download the Python animation to run on a computer with Python.</span>
+        </a>
+      </section>
+
+      <img
+        class="qr"
+        src="./heart-qr.png"
+        alt="Pink heart QR code linking to this birthday page"
+        width="800"
+        height="800"
+      />
+      <p class="scan-note">Scan to open both birthday surprises 💕</p>
+    </main>
+  </body>
+</html>
