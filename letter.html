@@ -19,6 +19,7 @@
 
       body {
         min-height: 100vh;
+        min-height: 100dvh;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -203,6 +204,9 @@
         display: none;
         position: fixed;
         inset: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
         background: rgba(111, 48, 85, 0.28);
         backdrop-filter: blur(8px);
         z-index: 200;
@@ -221,7 +225,10 @@
         width: 92%;
         max-width: 480px;
         height: min(80vh, 760px);
+        height: min(80dvh, 760px);
         max-height: 80vh;
+        max-height: 80dvh;
+        flex: 0 0 auto;
         background-color: #fff7fb;
         background-image:
           radial-gradient(ellipse at 100% 0%, rgba(255, 220, 239, 0.52), transparent 48%),
@@ -315,6 +322,7 @@
       .pages-track {
         display: flex;
         height: 100%;
+        min-height: 0;
         will-change: transform;
         transition: transform 0.52s cubic-bezier(0.25, 0.46, 0.45, 0.94);
       }
@@ -327,9 +335,13 @@
         min-width: 100%;
         height: 100%;
         overflow-y: auto;
+        min-height: 0;
         box-sizing: border-box;
         padding: 22px 20px 16px 54px;   /* extra left for margin line */
         scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+        touch-action: pan-y;
       }
 
       /* Scrollbar for page overflow */
@@ -375,6 +387,30 @@
         text-align: justify;
         text-justify: inter-word;
         letter-spacing: 0.01em;
+      }
+
+      .memory-verse {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        border-left: 3px solid #d86aa4;
+        border-radius: 0 10px 10px 0;
+        background: rgba(255, 228, 240, 0.78);
+        color: #75284e;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.08rem;
+        font-style: italic;
+        line-height: 1.55;
+        text-align: left;
+      }
+
+      .memory-verse cite {
+        display: block;
+        margin-bottom: 3px;
+        color: #9f0a5d;
+        font-family: "Poppins", sans-serif;
+        font-size: 0.78rem;
+        font-style: normal;
+        font-weight: 600;
       }
 
       /* Drop cap on first paragraph */
@@ -656,7 +692,17 @@
           border-left-width: 130px;
           border-right-width: 130px;
         }
-        .a4-paper { height: 85vh; max-height: 85vh; width: 95%; }
+        .letter-overlay {
+          align-items: flex-start;
+          padding: 8px 0;
+        }
+        .a4-paper {
+          height: calc(100vh - 16px);
+          height: calc(100dvh - 16px);
+          max-height: none;
+          width: 95%;
+          flex: 0 0 auto;
+        }
         .page { padding: 18px 16px 14px 42px; }
         .letter-greeting { font-size: 1.4rem; }
         .letter-body { font-size: 1.02rem; line-height: 1.72; }
@@ -700,7 +746,7 @@
         <div class="paper-header">
           <span class="letter-title">A Letter for You</span>
           <span class="name-badge">4444 💌</span>
-          <span class="page-counter" id="pageCounter">Page 1 of 1</span>
+          <span class="page-counter" id="pageCounter">Page 1 of 2</span>
         </div>
 
         <!-- LOVE PROGRESS BAR (Feature 1) -->
@@ -729,7 +775,11 @@
               <p class="letter-body tw-target">
                 I cherish how comfortable we have become with each other baa—from praying together, playing all night and day, mangchismis, and data gathering. I find joy in these moments.
               </p>
+            </div>
 
+            <div class="page">
+              <p class="letter-date">For your next chapter ✨</p>
+              <h1 class="letter-greeting">My prayer for you 🌷</h1>
               <p class="letter-body tw-target">
                 As you enter another chapter of your life (sanaol legal), I pray that God continues to guide your steps, strengthen your heart, and lead you toward the dreams and opportunities you wish to pursue. I pray for your good health, your family’s happiness and protection, and the well-being of everyone you hold dear. May He grant you the courage to pursue everything your heart desires and the wisdom to recognize the paths He has prepared for you.
               </p>
@@ -743,6 +793,13 @@
               </p>
 
               <p class="letter-body tw-target">Remember this verse:</p>
+              <blockquote class="memory-verse">
+                <cite>Psalms 20:4</cite>
+                “May He give you the desire of your heart and make all your plans succeed.”
+              </blockquote>
+              <p class="letter-body tw-target">
+                May your dreams always be surrendered to God’s will, and may the things you pursue bring glory to the One who gave you ability to pursue.
+              </p>
 
               <div class="letter-divider">✦ &nbsp; 💖 &nbsp; ✦</div>
 
@@ -765,7 +822,7 @@
         <!-- BOTTOM NAV -->
         <div class="letter-nav">
           <button class="nav-arrow" id="prevArrow" onclick="goToPage(currentPage - 1)" disabled>&#8249;</button>
-          <span class="drag-hint">← swipe or click to turn page →</span>
+          <span class="drag-hint">Use the arrows or dots to turn the page</span>
           <div class="page-dots" id="pageDots"></div>
           <button class="nav-arrow" id="nextArrow" onclick="goToPage(currentPage + 1)">&#8250;</button>
         </div>
@@ -809,7 +866,7 @@
       /* ======================================================
          SWIPE / DRAG BOOK (2 PAGES)
       ====================================================== */
-      const TOTAL_PAGES = 1;
+      const TOTAL_PAGES = 2;
       let currentPage = 0;
       let swipeInit   = false;
 
@@ -822,54 +879,7 @@
         updateBook(false);
         startTypewritePage(0);
 
-        const track = document.getElementById("pagesTrack");
-        const wrap  = document.getElementById("trackWrap");
-
-        /* ---------- Mouse drag ---------- */
-        let startX = 0, isDragging = false, dragDelta = 0;
-
-        wrap.addEventListener("mousedown", e => {
-          startX     = e.clientX;
-          isDragging = true;
-          dragDelta  = 0;
-          track.style.transition = "none";
-          e.preventDefault();
-        });
-        window.addEventListener("mousemove", e => {
-          if (!isDragging) return;
-          dragDelta = e.clientX - startX;
-          track.style.transform =
-            `translateX(calc(${-currentPage * 100}% + ${dragDelta}px))`;
-        });
-        window.addEventListener("mouseup", () => {
-          if (!isDragging) return;
-          isDragging = false;
-          track.style.transition = "";
-          const threshold = wrap.offsetWidth * 0.18;
-          if      (dragDelta < -threshold && currentPage < TOTAL_PAGES - 1) goToPage(currentPage + 1);
-          else if (dragDelta >  threshold && currentPage > 0)               goToPage(currentPage - 1);
-          else                                                               updateBook(true);
-        });
-
-        /* ---------- Touch swipe ---------- */
-        let touchStartX = 0;
-        wrap.addEventListener("touchstart", e => {
-          touchStartX = e.touches[0].clientX;
-          track.style.transition = "none";
-        }, { passive: true });
-        wrap.addEventListener("touchmove", e => {
-          const delta = e.touches[0].clientX - touchStartX;
-          track.style.transform =
-            `translateX(calc(${-currentPage * 100}% + ${delta}px))`;
-        }, { passive: true });
-        wrap.addEventListener("touchend", e => {
-          track.style.transition = "";
-          const delta     = e.changedTouches[0].clientX - touchStartX;
-          const threshold = wrap.offsetWidth * 0.18;
-          if      (delta < -threshold && currentPage < TOTAL_PAGES - 1) goToPage(currentPage + 1);
-          else if (delta >  threshold && currentPage > 0)               goToPage(currentPage - 1);
-          else                                                           updateBook(true);
-        }, { passive: true });
+        // Keep touch gestures native so the letter can scroll vertically.
       }
 
       function goToPage(n) {
@@ -911,7 +921,7 @@
           nextArrow.title = "Next Page";
           nextArrow.disabled = false;
           nextArrow.onclick = () => goToPage(currentPage + 1);
-          if (hint) hint.innerHTML = "&larr; swipe or click to turn page &rarr;";
+          if (hint) hint.textContent = "Use the arrows or dots to turn the page";
         }
 
         /* Counter */
