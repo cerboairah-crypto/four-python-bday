@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ff9fc0" />
+    <meta name="description" content="A pink little quiz game with a very special surprise at the end." />
+    <title>A Little Yes Game</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --pink: #f34279;
+        --pink-deep: #b82e5a;
+        --pink-soft: #ffb6ce;
+        --paper: #fff3dc;
+        --ink: #7c344e;
+        --purple: #a45ac7;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: #ff99b8;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        min-height: 100svh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: max(14px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+        background: linear-gradient(135deg, #ff98b8, #f8a5c5 55%, #ffc0cf);
+      }
+
+      button, input { font: inherit; }
+      button { -webkit-tap-highlight-color: transparent; }
+
+      .game-shell {
+        position: relative;
+        width: min(100%, 840px);
+        min-height: min(760px, calc(100svh - 28px));
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 8px solid #ff7ca3;
+        border-radius: 26px;
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(45deg, rgba(237, 191, 157, .2) 25%, transparent 25%, transparent 75%, rgba(237, 191, 157, .2) 75%),
+          linear-gradient(45deg, rgba(237, 191, 157, .2) 25%, transparent 25%, transparent 75%, rgba(237, 191, 157, .2) 75%);
+        background-position: 0 0, 12px 12px;
+        background-size: 24px 24px;
+        box-shadow: 0 24px 70px rgba(139, 43, 82, .22), inset 0 0 0 1px rgba(255,255,255,.55);
+      }
+
+      .game-shell::before,
+      .game-shell::after {
+        position: absolute;
+        z-index: 0;
+        color: rgba(235, 89, 134, .13);
+        font-size: clamp(6rem, 20vw, 11rem);
+        line-height: 1;
+        pointer-events: none;
+      }
+
+      .game-shell::before { content: "♡"; top: 3%; left: -3%; transform: rotate(-18deg); }
+      .game-shell::after { content: "✿"; right: -3%; bottom: -5%; transform: rotate(12deg); }
+
+      .game-top {
+        position: relative;
+        z-index: 1;
+        min-height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 15px 0;
+      }
+
+      .game-label {
+        color: #a34a67;
+        font-size: .73rem;
+        font-weight: 900;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+      }
+
+      .sound-button, .back-button {
+        min-height: 40px;
+        border: 1px solid rgba(164, 70, 105, .24);
+        border-radius: 999px;
+        background: rgba(255,255,255,.78);
+        color: #823d58;
+        font-size: .82rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .sound-button { padding: 8px 13px; }
+      .song-link {
+        margin-top: 12px;
+        color: #983b61;
+        font-size: .83rem;
+        font-weight: 800;
+        text-underline-offset: 3px;
+      }
+
+      .game-progress {
+        position: relative;
+        z-index: 1;
+        height: 7px;
+        margin: 8px 18px 0;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(156, 74, 103, .14);
+      }
+
+      .game-progress-fill {
+        width: 10%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #f34a81, #c16bdd);
+        transition: width .45s ease;
+      }
+
+      .game-screen {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        flex: 1;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        padding: clamp(22px, 5vw, 48px);
+        text-align: center;
+        animation: enter .48s ease both;
+      }
+
+      .game-screen[hidden] { display: none; }
+
+      @keyframes enter {
+        from { opacity: 0; transform: translateY(12px) scale(.99); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      h1, h2, .display {
+        font-family: "Segoe Print", "Comic Sans MS", cursive;
+        font-weight: 900;
+        text-shadow: 0 2px 0 rgba(255,255,255,.8);
+      }
+
+      h1 {
+        margin: 0 0 20px;
+        color: #d83a6a;
+        font-size: clamp(2.1rem, 7vw, 4.1rem);
+        line-height: 1.1;
+        text-wrap: balance;
+      }
+
+      h2 {
+        margin: 0 0 16px;
+        color: #dc4371;
+        font-size: clamp(1.9rem, 6vw, 3.25rem);
+        line-height: 1.12;
+        text-wrap: balance;
+      }
+
+      p {
+        max-width: 610px;
+        margin: 10px auto;
+        font-size: clamp(.98rem, 2.5vw, 1.13rem);
+        line-height: 1.65;
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #a14b67;
+        font-size: .75rem;
+        font-weight: 900;
+        letter-spacing: .17em;
+        text-transform: uppercase;
+      }
+
+      .button-stack {
+        width: min(100%, 610px);
+        display: grid;
+        gap: 13px;
+        margin: 24px auto 0;
+      }
+
+      .game-button {
+        min-height: 56px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 13px 20px;
+        border: 2px solid rgba(155, 44, 80, .38);
+        border-radius: 15px;
+        background: linear-gradient(180deg, #fa4f83, #e93d73);
+        color: #fff9f4;
+        font-size: clamp(1rem, 3vw, 1.25rem);
+        font-weight: 900;
+        text-shadow: 0 1px 1px rgba(100, 25, 45, .2);
+        box-shadow: 0 5px 0 rgba(166, 41, 79, .19), 0 10px 18px rgba(193, 64, 103, .12);
+        cursor: pointer;
+        transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+      }
+
+      .game-button:hover { transform: translateY(-2px); filter: brightness(1.04); box-shadow: 0 7px 0 rgba(166, 41, 79, .16), 0 14px 22px rgba(193,64,103,.17); }
+      .game-button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(166, 41, 79, .16); }
+      .game-button:focus-visible, .sound-button:focus-visible, .back-button:focus-visible, input:focus-visible { outline: 3px solid #8e3f97; outline-offset: 3px; }
+
+      .start-link, .text-link {
+        border: 0;
+        background: transparent;
+        color: #a73560;
+        font-size: 1.1rem;
+        font-weight: 900;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        cursor: pointer;
+      }
+
+      .start-link { margin-top: 21px; }
+
+      .hint-title {
+        margin-bottom: 24px;
+        color: #dc4371;
+        font-family: "Segoe Print", "Comic Sans MS", cursive;
+        font-size: clamp(2.2rem, 7vw, 4rem);
+        font-weight: 900;
+      }
+
+      .answer-box {
+        width: min(100%, 470px);
+        min-height: 72px;
+        padding: 15px 18px;
+        border: 2px solid #ad5271;
+        border-radius: 16px;
+        background: #fff8e9;
+        color: #704050;
+        font-size: clamp(1.05rem, 3vw, 1.35rem);
+        text-align: center;
+      }
+
+      .answer-box::placeholder { color: #aa8691; }
+
+      .feedback {
+        min-height: 1.5em;
+        color: #983b61;
+        font-size: .93rem;
+        font-weight: 800;
+      }
+
+      .clue-board {
+        width: min(100%, 620px);
+        display: grid;
+        gap: 15px;
+        margin: 16px auto;
+      }
+
+      .clue-bow {
+        position: relative;
+        min-height: 78px;
+        padding: 18px 62px 18px 20px;
+        border: 2px solid rgba(173, 74, 114, .28);
+        border-radius: 16px;
+        background: linear-gradient(100deg, #ff83b0, #ee6b9b);
+        color: #fff;
+        font-size: 1.03rem;
+        font-weight: 800;
+        text-align: left;
+        cursor: pointer;
+        box-shadow: 0 6px 12px rgba(181, 73, 113, .12);
+      }
+
+      .clue-bow::after {
+        position: absolute;
+        top: 50%;
+        right: 15px;
+        content: "🎀";
+        font-size: 2rem;
+        transform: translateY(-50%);
+        transition: transform .25s ease;
+      }
+
+      .clue-bow:hover::after { transform: translateY(-50%) rotate(9deg) scale(1.08); }
+      .clue-bow.opened { background: linear-gradient(100deg, #fff8e9, #ffe9f1); color: #754052; animation: clue-show .45s ease both; }
+      .clue-bow.opened::after { content: "💖"; }
+
+      @keyframes clue-show {
+        from { opacity: .35; transform: scale(.96); }
+        to { opacity: 1; transform: scale(1); }
+      }
+
+      .key-art {
+        display: block;
+        margin: 4px auto 15px;
+        font-size: clamp(4.5rem, 18vw, 7rem);
+        filter: drop-shadow(0 10px 10px rgba(131, 77, 80, .18));
+        animation: key-float 2.4s ease-in-out infinite;
+      }
+
+      @keyframes key-float {
+        0%, 100% { transform: translateY(0) rotate(-5deg); }
+        50% { transform: translateY(-9px) rotate(4deg); }
+      }
+
+      .question-count {
+        margin: 0 0 10px;
+        color: #99516d;
+        font-size: .77rem;
+        font-weight: 900;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+
+      .choice-grid {
+        width: min(100%, 570px);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 20px;
+      }
+
+      .choice-button {
+        min-height: 82px;
+        padding: 14px;
+        border: 2px solid rgba(164, 65, 103, .35);
+        border-radius: 16px;
+        background: linear-gradient(145deg, #ff78a6, #ee4c83);
+        color: #fff8ee;
+        font-family: "Segoe Print", "Comic Sans MS", cursive;
+        font-size: clamp(1.15rem, 4vw, 1.7rem);
+        font-weight: 900;
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+        cursor: pointer;
+        box-shadow: 0 7px 14px rgba(180, 59, 101, .14);
+        transition: transform .18s ease, filter .18s ease;
+      }
+
+      .choice-button:nth-child(2n) { background: linear-gradient(145deg, #ed5548, #d83442); }
+      .choice-button:nth-child(3n) { background: linear-gradient(145deg, #bb69d4, #9650ba); }
+      .choice-button:nth-child(4n) { background: linear-gradient(145deg, #5863d8, #4148aa); }
+      .choice-button:hover { transform: translateY(-3px) rotate(-.5deg); filter: brightness(1.06); }
+
+      .congrats-art {
+        display: inline-block;
+        margin: 10px auto;
+        font-size: clamp(5rem, 24vw, 10rem);
+        filter: drop-shadow(0 10px 18px rgba(159, 73, 99, .18));
+        animation: celebrate .65s ease-in-out infinite alternate;
+      }
+
+      @keyframes celebrate {
+        from { transform: translateY(0) rotate(-4deg); }
+        to { transform: translateY(-10px) rotate(4deg); }
+      }
+
+      .confetti {
+        position: absolute;
+        top: 45%;
+        left: 50%;
+        color: #e33e79;
+        font-size: 1.8rem;
+        pointer-events: none;
+        animation: burst 1.5s ease-out both;
+      }
+
+      @keyframes burst {
+        from { opacity: 0; transform: translate(-50%,-50%) scale(.3); }
+        15% { opacity: 1; }
+        to { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(35deg) scale(1.2); }
+      }
+
+      .password-note {
+        width: min(100%, 590px);
+        min-height: 58px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 30px;
+        padding: 12px 16px;
+        border-radius: 15px;
+        background: linear-gradient(100deg, #fa4d82, #e23d72);
+        color: white;
+        font-weight: 900;
+        box-shadow: 0 6px 0 rgba(166, 41, 79, .15);
+      }
+
+      .yes-title {
+        margin: 20px auto 0;
+        color: #cf326c;
+        font-size: clamp(2.2rem, 9vw, 5.3rem);
+        line-height: 1.15;
+        text-shadow: 0 4px 0 rgba(255,255,255,.7), 0 0 22px rgba(245, 82, 140, .3);
+        animation: yes-pop .9s cubic-bezier(.15,.8,.2,1) both;
+      }
+
+      @keyframes yes-pop {
+        from { opacity: 0; transform: scale(.55); filter: blur(10px); }
+        70% { opacity: 1; transform: scale(1.08); filter: blur(0); }
+        to { transform: scale(1); }
+      }
+
+      .surprise-message {
+        color: #9c3d62;
+        font-family: "Segoe Print", "Comic Sans MS", cursive;
+        font-size: clamp(1.15rem, 4vw, 1.85rem);
+        font-weight: 900;
+        line-height: 1.5;
+        text-shadow: 0 1px white;
+      }
+
+      .final-paper {
+        width: min(100%, 650px);
+        margin: 6px auto;
+        padding: clamp(22px, 5vw, 42px);
+        border: 1px solid rgba(255,255,255,.8);
+        border-radius: 20px;
+        background:
+          repeating-linear-gradient(to bottom, transparent 0, transparent 37px, rgba(191, 135, 159, .2) 38px),
+          #fffaf0;
+        box-shadow: 0 13px 30px rgba(115, 59, 77, .12);
+        color: #7b4154;
+        text-align: left;
+      }
+
+      .final-paper h2 { text-align: center; }
+
+      .blank-letter {
+        min-height: 260px;
+        margin-top: 18px;
+        padding: 10px;
+        border-radius: 8px;
+        outline-offset: 3px;
+        font-family: "Segoe Print", "Comic Sans MS", cursive;
+        font-size: 1.12rem;
+        line-height: 2.2;
+        white-space: pre-wrap;
+      }
+
+      .game-footer {
+        position: relative;
+        z-index: 1;
+        padding: 0 18px 15px;
+        color: #9c5970;
+        font-size: .75rem;
+        text-align: center;
+      }
+
+      .back-button { padding: 8px 16px; }
+
+      @media (max-width: 520px) {
+        .game-shell { min-height: calc(100svh - 26px); border-width: 6px; border-radius: 21px; }
+        .game-screen { padding: 22px 16px; }
+        .choice-grid { gap: 10px; }
+        .choice-button { min-height: 72px; }
+        .clue-bow { min-height: 70px; padding-left: 14px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          scroll-behavior: auto !important;
+          animation-duration: .01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: .01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="game-shell" aria-label="Romantic yes quiz game">
+      <header class="game-top">
+        <span class="game-label">A little surprise game</span>
+        <button class="sound-button" id="soundButton" type="button" aria-pressed="false">♫ Play “Colors” preview</button>
+      </header>
+      <audio
+        id="themeSong"
+        preload="none"
+        src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d1/8e/14/d18e1448-bf45-2267-1dea-5df206bcfc26/mzaf_2649418679139889412.plus.aac.p.m4a"
+      ></audio>
+      <div class="game-progress" role="progressbar" aria-label="Game progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1">
+        <div class="game-progress-fill" id="progressFill"></div>
+      </div>
+
+      <section class="game-screen" id="page1" aria-labelledby="welcomeTitle">
+        <p class="eyebrow">A tiny game made just for you</p>
+        <h1 id="welcomeTitle">Rules &amp; Reminders</h1>
+        <p>Optional background song: “Colors” by Halsey (Apple Music preview).</p>
+        <div class="button-stack">
+          <div class="game-button">Strictly no cheating allowed!</div>
+          <div class="game-button">Good luck! ♡</div>
+        </div>
+        <button class="start-link" type="button" data-next="2">Click here to start</button>
+        <a
+          class="song-link"
+          href="https://music.apple.com/us/album/colors/1440826418?i=1440827631"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Open the full song in Apple Music</a>
+      </section>
+
+      <section class="game-screen" id="page2" aria-labelledby="dateTitle" hidden>
+        <div class="hint-title" id="dateTitle">Hint 1</div>
+        <p class="eyebrow">The answer is the date</p>
+        <p>When are you supposed to open this little HTML letter?</p>
+        <form id="dateForm" class="button-stack">
+          <label class="eyebrow" for="dateAnswer">Enter the opening date (MM/DD/YY)</label>
+          <input class="answer-box" id="dateAnswer" type="text" inputmode="numeric" placeholder="12/17/26" autocomplete="off" required />
+          <button class="game-button" type="submit">Try my luck ♡</button>
+          <p class="feedback" id="dateFeedback" role="status" aria-live="polite"></p>
+        </form>
+        <button class="text-link" type="button" data-next="1">Go back</button>
+      </section>
+
+      <section class="game-screen" id="page3" aria-labelledby="questionTitle" hidden>
+        <p class="eyebrow">Answer all three questions to continue</p>
+        <p class="question-count" id="questionCount">Question 1 of 3</p>
+        <h2 id="questionTitle">What is my favorite color?</h2>
+        <div class="choice-grid" id="choiceGrid"></div>
+        <p class="feedback" id="questionFeedback" role="status" aria-live="polite"></p>
+        <button class="text-link" type="button" data-next="2">Go back</button>
+      </section>
+
+      <section class="game-screen" id="page4" aria-labelledby="congratsTitle" hidden>
+        <h1 id="congratsTitle">Congratulations!</h1>
+        <span class="congrats-art" aria-hidden="true">🎉</span>
+        <p>You answered every question correctly!</p>
+        <button class="game-button" id="prizeButton" type="button">Click here for the prize ♡</button>
+      </section>
+
+      <section class="game-screen" id="page5" aria-labelledby="passwordTitle" hidden>
+        <div class="password-note" id="passwordTitle">Remember your password because...</div>
+        <p class="surprise-message">You made it all the way here. Ready for the thing I’ve been waiting to tell you?</p>
+        <button class="game-button" type="button" data-next="6">NEXT — click here</button>
+      </section>
+
+      <section class="game-screen" id="page6" aria-labelledby="yesTitle" hidden>
+        <p class="eyebrow">The moment you unlocked</p>
+        <h1 class="yes-title" id="yesTitle">This is the day I say... YES!</h1>
+        <p class="surprise-message">I finally stop making you wait. ♡</p>
+        <div class="button-stack">
+          <button class="game-button" type="button" data-next="7">Open your letter 💌</button>
+          <button class="back-button" type="button" data-next="5">← Back</button>
+        </div>
+      </section>
+
+      <section class="game-screen" id="page7" aria-labelledby="letterTitle" hidden>
+        <article class="final-paper">
+          <p class="eyebrow">The prize was always this moment</p>
+          <h2 id="letterTitle">A Little Letter From Me</h2>
+          <p class="surprise-message">Thank you for making it here. I hope this little surprise makes you smile. ♡</p>
+          <div class="blank-letter" contenteditable="true" role="textbox" aria-label="Blank space for your personal letter" aria-multiline="true" spellcheck="true">
+<!-- START OF MY PERSONAL LETTER -->
+<!-- ADD MY PARAGRAPH HERE -->
+<!-- END OF MY PERSONAL LETTER -->
+          </div>
+        </article>
+        <div class="button-stack">
+          <button class="back-button" type="button" data-next="6">← Back</button>
+          <button class="game-button" id="playAgain" type="button">Play again ↺</button>
+        </div>
+      </section>
+
+      <footer class="game-footer">A little pink-and-purple surprise, just for you ✿</footer>
+    </main>
+
+    <script>
+      "use strict";
+
+      // Edit these answers before publishing. Enter the opening date as MM/DD/YY.
+      const OPENING_DATE = "12/17/26";
+      const ANSWERS = {
+        favoriteColor: "purple",
+        birthMonth: "september",
+        courtingDay: "4"
+      };
+
+      const pages = [...document.querySelectorAll(".game-screen")];
+      const progressFill = document.getElementById("progressFill");
+      const progressBar = document.querySelector(".game-progress");
+      let currentPage = 1;
+      let questionIndex = 0;
+
+      const questions = [
+        {
+          prompt: "What is my favorite color?",
+          choices: ["Pink", "Red", "Purple", "Blue"],
+          answer: () => ANSWERS.favoriteColor
+        },
+        {
+          prompt: "What month was I born?",
+          choices: ["January", "June", "September", "March"],
+          answer: () => ANSWERS.birthMonth
+        },
+        {
+          prompt: "What is the date you started courting me?",
+          choices: ["2", "3", "4", "7"],
+          answer: () => ANSWERS.courtingDay
+        }
+      ];
+
+      function goToPage(number) {
+        if (number < 1 || number > pages.length) return;
+        currentPage = number;
+        pages.forEach((page, index) => {
+          page.hidden = index + 1 !== number;
+          if (index + 1 === number) {
+            page.style.animation = "none";
+            void page.offsetWidth;
+            page.style.animation = "";
+          }
+        });
+        const progress = (number / pages.length) * 100;
+        progressFill.style.width = `${progress}%`;
+        progressBar.setAttribute("aria-valuenow", String(number));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (number === 3) renderQuestion();
+        if (number === 4) launchConfetti();
+      }
+
+      document.querySelectorAll("[data-next]").forEach((button) => {
+        button.addEventListener("click", () => goToPage(Number(button.dataset.next)));
+      });
+
+      document.getElementById("dateForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const feedback = document.getElementById("dateFeedback");
+        if (!OPENING_DATE) {
+          feedback.textContent = "Set OPENING_DATE in the code before playing this game.";
+          return;
+        }
+        if (document.getElementById("dateAnswer").value !== OPENING_DATE) {
+          feedback.textContent = "Not quite! Try another date—you’ve got this. 💕";
+          document.getElementById("dateAnswer").select();
+          return;
+        }
+        feedback.textContent = "";
+        questionIndex = 0;
+        goToPage(3);
+      });
+
+      function normalize(value) {
+        return value.trim().toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
+      }
+
+      function renderQuestion() {
+        const question = questions[questionIndex];
+        document.getElementById("questionCount").textContent = `Question ${questionIndex + 1} of ${questions.length}`;
+        document.getElementById("questionTitle").textContent = question.prompt;
+        document.getElementById("questionFeedback").textContent = "";
+        const grid = document.getElementById("choiceGrid");
+        grid.replaceChildren();
+        question.choices.forEach((choice) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "choice-button";
+          button.textContent = choice;
+          button.addEventListener("click", () => checkChoice(choice));
+          grid.appendChild(button);
+        });
+      }
+
+      function checkChoice(choice) {
+        const question = questions[questionIndex];
+        if (normalize(choice) !== normalize(question.answer())) {
+          document.getElementById("questionFeedback").textContent = "Oops, not that one. Try again! ♡";
+          return;
+        }
+        questionIndex += 1;
+        if (questionIndex === questions.length) {
+          document.getElementById("questionFeedback").textContent = "";
+          goToPage(4);
+          return;
+        }
+        renderQuestion();
+      }
+
+      function launchConfetti() {
+        const symbols = ["♡", "✿", "✦", "🎉", "💕", "✧"];
+        for (let index = 0; index < 14; index += 1) {
+          const piece = document.createElement("span");
+          piece.className = "confetti";
+          piece.setAttribute("aria-hidden", "true");
+          piece.textContent = symbols[index % symbols.length];
+          piece.style.setProperty("--x", `${Math.round(Math.random() * 520 - 260)}px`);
+          piece.style.setProperty("--y", `${Math.round(Math.random() * 420 - 210)}px`);
+          piece.style.animationDelay = `${Math.random() * .35}s`;
+          pages[3].appendChild(piece);
+          window.setTimeout(() => piece.remove(), 2200);
+        }
+      }
+
+      document.getElementById("prizeButton").addEventListener("click", () => goToPage(5));
+
+      function resetGame() {
+        questionIndex = 0;
+        document.getElementById("dateAnswer").value = "";
+        document.getElementById("dateFeedback").textContent = "";
+        document.getElementById("questionFeedback").textContent = "";
+        goToPage(1);
+      }
+
+      document.getElementById("playAgain").addEventListener("click", resetGame);
+
+      const themeSong = document.getElementById("themeSong");
+      const soundButton = document.getElementById("soundButton");
+
+      soundButton.addEventListener("click", async () => {
+        if (!themeSong.paused) {
+          themeSong.pause();
+          return;
+        }
+        try {
+          await themeSong.play();
+        } catch (error) {
+          soundButton.textContent = "Preview unavailable — open Apple Music";
+          console.error("The Apple Music preview could not be played.", error);
+        }
+      });
+
+      themeSong.addEventListener("play", () => {
+        soundButton.textContent = "♫ Pause “Colors” preview";
+        soundButton.setAttribute("aria-pressed", "true");
+      });
+      themeSong.addEventListener("pause", () => {
+        soundButton.textContent = "♫ Play “Colors” preview";
+        soundButton.setAttribute("aria-pressed", "false");
+      });
+      themeSong.addEventListener("ended", () => {
+        soundButton.textContent = "♫ Replay “Colors” preview";
+        soundButton.setAttribute("aria-pressed", "false");
+      });
+    </script>
+  </body>
+</html>
