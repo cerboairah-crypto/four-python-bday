@@ -526,8 +526,8 @@
         <p class="eyebrow">The answer is the date</p>
         <p>When are you supposed to open this little HTML letter?</p>
         <form id="dateForm" class="button-stack">
-          <label class="eyebrow" for="dateAnswer">Enter the opening date (MM/DD/YY)</label>
-          <input class="answer-box" id="dateAnswer" type="text" inputmode="numeric" placeholder="00/00/00" autocomplete="off" required />
+          <label class="eyebrow" for="dateAnswer">Enter the opening date password (MMDDYY)</label>
+          <input class="answer-box" id="dateAnswer" type="text" inputmode="numeric" placeholder="000000" autocomplete="off" required />
           <button class="game-button" type="submit">Try my luck ♡</button>
           <p class="feedback" id="dateFeedback" role="status" aria-live="polite"></p>
         </form>
@@ -565,14 +565,22 @@
       </section>
 
       <section class="game-screen" id="page7" aria-labelledby="dayTitle" hidden>
-        <h1 class="yes-title" id="dayTitle">that I say Yes</h1>
+        <h1 class="yes-title" id="dayTitle">that the Lord has made</h1>
         <div class="button-stack">
           <button class="game-button" type="button" data-next="8">Click</button>
           <button class="back-button" type="button" data-next="6">← Back</button>
         </div>
       </section>
 
-      <section class="game-screen" id="page8" aria-labelledby="letterTitle" hidden>
+      <section class="game-screen" id="page8" aria-labelledby="yesAnswerTitle" hidden>
+        <h1 class="yes-title" id="yesAnswerTitle">and the day that I say Yes</h1>
+        <div class="button-stack">
+          <button class="game-button" type="button" data-next="9">Click</button>
+          <button class="back-button" type="button" data-next="7">← Back</button>
+        </div>
+      </section>
+
+      <section class="game-screen" id="page9" aria-labelledby="letterTitle" hidden>
         <article class="final-paper">
           <p class="eyebrow">The prize was always this moment</p>
           <h2 id="letterTitle">A Little Letter From Me</h2>
@@ -587,7 +595,7 @@
           </p>
         </article>
         <div class="button-stack">
-          <button class="back-button" type="button" data-next="7">← Back</button>
+          <button class="back-button" type="button" data-next="8">← Back</button>
           <button class="game-button" id="playAgain" type="button">Play again ↺</button>
         </div>
       </section>
@@ -598,8 +606,8 @@
     <script>
       "use strict";
 
-      // Edit these answers before publishing. Enter the opening date as MM/DD/YY.
-      const OPENING_DATE = "12/17/26";
+      // Edit these answers before publishing. Enter the opening date as MMDDYY.
+      const OPENING_DATE = "121726";
       const ANSWERS = {
         favoriteColor: "purple",
         birthMonth: "september",
