@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f9dce6" />
+    <title>Merry Christmas</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Georgia, "Times New Roman", serif;
+        background: #f9dce6;
+        color: #713e51;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #f9dce6;
+      }
+
+      main {
+        width: min(100%, 520px);
+        aspect-ratio: 1;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        padding: 32px;
+        border: 1px solid rgba(135, 75, 96, .18);
+        border-radius: 6px;
+        background: #fff8f8;
+        text-align: center;
+      }
+
+      .ornament {
+        width: 42px;
+        height: 42px;
+        margin-bottom: 24px;
+        border: 1px solid #c7869e;
+        border-radius: 50%;
+        color: #b46e89;
+        font: 20px/40px Georgia, serif;
+      }
+
+      h1 {
+        margin: 0;
+        color: #854b62;
+        font-size: clamp(2.2rem, 9vw, 4rem);
+        font-weight: 400;
+        letter-spacing: .025em;
+      }
+
+      .rule {
+        width: 48px;
+        height: 1px;
+        margin: 25px 0;
+        background: #c7869e;
+      }
+
+      a {
+        color: #854b62;
+        font: 600 .85rem/1.5 "Segoe UI", sans-serif;
+        letter-spacing: .12em;
+        text-decoration: none;
+        text-transform: uppercase;
+      }
+
+      a:hover, a:focus-visible { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="ornament" aria-hidden="true">✦</span>
+      <h1>Merry Christmas</h1>
+      <span class="rule" aria-hidden="true"></span>
+      <a href="./yes-game.html">Open your surprise</a>
+    </main>
+  </body>
+</html>
