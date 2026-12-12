@@ -493,12 +493,12 @@
     <main class="game-shell" aria-label="Romantic yes quiz game">
       <header class="game-top">
         <span class="game-label">A little surprise game</span>
-        <button class="sound-button" id="soundButton" type="button" aria-pressed="false">♫ Play “Colors” preview</button>
+        <button class="sound-button" id="soundButton" type="button" aria-pressed="false">♫ Play “Bags” preview</button>
       </header>
       <audio
         id="themeSong"
         preload="none"
-        src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d1/8e/14/d18e1448-bf45-2267-1dea-5df206bcfc26/mzaf_2649418679139889412.plus.aac.p.m4a"
+        src="https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/67/b9/3d/67b93d4e-07cb-cd11-7d64-88762c42a230/mzaf_15744728589488284514.plus.aac.p.m4a"
       ></audio>
       <div class="game-progress" role="progressbar" aria-label="Game progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1">
         <div class="game-progress-fill" id="progressFill"></div>
@@ -507,7 +507,7 @@
       <section class="game-screen" id="page1" aria-labelledby="welcomeTitle">
         <p class="eyebrow">A tiny game made just for you</p>
         <h1 id="welcomeTitle">Rules &amp; Reminders</h1>
-        <p>Optional background song: “Colors” by Halsey (Apple Music preview).</p>
+        <p>Optional background song: “Bags” by Clairo (Apple Music preview).</p>
         <div class="button-stack">
           <div class="game-button">Strictly no cheating allowed!</div>
           <div class="game-button">Good luck! ♡</div>
@@ -515,10 +515,10 @@
         <button class="start-link" type="button" data-next="2">Click here to start</button>
         <a
           class="song-link"
-          href="https://music.apple.com/us/album/colors/1440826418?i=1440827631"
+          href="https://music.apple.com/us/album/bags/1893175128?i=1893175134"
           target="_blank"
           rel="noopener noreferrer"
-        >Open the full song in Apple Music</a>
+        >Open “Bags” in Apple Music</a>
       </section>
 
       <section class="game-screen" id="page2" aria-labelledby="dateTitle" hidden>
@@ -752,21 +752,21 @@
         try {
           await themeSong.play();
         } catch (error) {
-          soundButton.textContent = "Preview unavailable — open Apple Music";
+          soundButton.textContent = "Preview unavailable — open “Bags”";
           console.error("The Apple Music preview could not be played.", error);
         }
       });
 
       themeSong.addEventListener("play", () => {
-        soundButton.textContent = "♫ Pause “Colors” preview";
+        soundButton.textContent = "♫ Pause “Bags” preview";
         soundButton.setAttribute("aria-pressed", "true");
       });
       themeSong.addEventListener("pause", () => {
-        soundButton.textContent = "♫ Play “Colors” preview";
+        soundButton.textContent = "♫ Play “Bags” preview";
         soundButton.setAttribute("aria-pressed", "false");
       });
       themeSong.addEventListener("ended", () => {
-        soundButton.textContent = "♫ Replay “Colors” preview";
+        soundButton.textContent = "♫ Replay “Bags” preview";
         soundButton.setAttribute("aria-pressed", "false");
       });
     </script>
